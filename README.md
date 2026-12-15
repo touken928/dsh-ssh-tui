@@ -6,8 +6,6 @@
 
 ![SSH TUI 界面示例：左侧为远程文件树，右侧为 Agent 对话与输入框，底部终端显示测试结果](assets/ssh-tui.png)
 
-[安装](#安装) · [首次连接](#首次连接) · [常用操作](#常用操作) · [工具审核](#工具审核) · [开发与分发](#开发与分发)
-
 ## 安装
 
 本机使用 macOS 或 Linux，需安装 DeepSeek Harness CLI、Node.js ≥ 26.13.1 和 OpenSSH。安装和卸载插件还需要 pnpm。已验证的 Harness 版本为 `0.3.0-rc.2`。
@@ -26,7 +24,7 @@ dsh --profile ssh --from-default-profile sdk-minimal --dump-config
 **2. 从 GitHub Releases 安装**
 
 ```sh
-dsh plugin --profile ssh add https://github.com/touken/dsh-ssh-tui/releases/latest/download/dsh-ssh-tui.tgz
+dsh plugin --profile ssh add https://github.com/touken928/dsh-ssh-tui/releases/latest/download/dsh-ssh-tui.tgz
 ```
 
 **3. 启动**
