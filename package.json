@@ -1,0 +1,67 @@
+{
+  "name": "dsh-ssh-tui",
+  "version": "0.1.0",
+  "type": "module",
+  "exports": "./src/plugin.js",
+  "engines": {
+    "node": ">=26.13.1"
+  },
+  "scripts": {
+    "start": "node scripts/start.js",
+    "test": "node --experimental-ffi --test \"test/*.test.js\"",
+    "smoke": "node test/smoke/check.mjs",
+    "lint": "eslint src scripts test eslint.config.js",
+    "format": "prettier --write .",
+    "check": "prettier --check . && npm run lint && npm test",
+    "verify": "npm run check && npm run smoke",
+    "bundle": "mkdir -p dist && npm pack --pack-destination dist && mv \"dist/$npm_package_name-$npm_package_version.tgz\" dist/dsh-ssh-tui.tgz",
+    "verify:bundle": "npm run bundle && npm run smoke -- dist/dsh-ssh-tui.tgz"
+  },
+  "dependencies": {
+    "@opentui/core": "0.9.17",
+    "@xterm/headless": "6.0.0",
+    "marked": "17.0.6",
+    "string-width": "7.2.0"
+  },
+  "description": "SSH TUI for remote development with DeepSeek Harness",
+  "files": [
+    "src/",
+    "assets/ssh-tui.png",
+    "cordis.patch.yml"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "devDependencies": {
+    "@deepseek-ai/dsh": "0.3.0-rc.2",
+    "@deepseek-ai/dsh-llm": "0.3.0-rc.2",
+    "@deepseek-ai/dsh-tools": "0.3.0-rc.2",
+    "@eslint/js": "10.0.1",
+    "eslint": "10.17.0",
+    "globals": "16.5.0",
+    "node-pty": "1.2.0-beta.15",
+    "prettier": "3.10.3"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/dsh-llm": "0.3.0-rc.2",
+    "@deepseek-ai/dsh-tools": "0.3.0-rc.2",
+    "node-pty": "1.2.0-beta.15"
+  },
+  "peerDependenciesMeta": {
+    "@deepseek-ai/dsh-tools": {
+      "optional": true
+    },
+    "@deepseek-ai/dsh-llm": {
+      "optional": true
+    },
+    "node-pty": {
+      "optional": true
+    }
+  },
+  "prettier": {
+    "semi": false,
+    "singleQuote": true
+  }
+}
