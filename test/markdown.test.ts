@@ -1,11 +1,11 @@
-import test from 'node:test'
 import assert from 'node:assert/strict'
+import test from 'node:test'
 import { TextAttributes } from '@opentui/core'
 import width from 'string-width'
-import { answerRows } from '../src/ui/markdown.js'
+import { answerRows, type StyledRow } from '../src/ui/markdown.ts'
 
-const plain = (rows) =>
-  rows.map((row) => row.map((s) => s.text).join('')).join('\n')
+const plain = (rows: readonly StyledRow[]): string =>
+  rows.map((row) => row.map((span) => span.text).join('')).join('\n')
 
 test('Markdown styles, nested lists and unfinished code fences', () => {
   const rows = answerRows(
@@ -17,12 +17,16 @@ test('Markdown styles, nested lists and unfinished code fences', () => {
   assert.match(text, /│ 输出/)
   assert.match(text, /╭─ js\n│ {3}\*\*literal\*\*/)
   assert.ok(
-    rows.flat().some((p) => p.text === '完成' && p.attrs & TextAttributes.BOLD),
+    rows
+      .flat()
+      .some((part) => part.text === '完成' && part.attrs & TextAttributes.BOLD),
   )
   assert.ok(
     rows
       .flat()
-      .some((p) => p.text === 'pwd' && p.attrs & TextAttributes.UNDERLINE),
+      .some(
+        (part) => part.text === 'pwd' && part.attrs & TextAttributes.UNDERLINE,
+      ),
   )
 })
 

@@ -3,18 +3,26 @@
   "version": "0.1.0",
   "license": "MIT",
   "type": "module",
-  "exports": "./src/plugin.js",
+  "exports": {
+    ".": {
+      "types": "./lib/plugin.d.ts",
+      "default": "./lib/plugin.js"
+    }
+  },
   "engines": {
     "node": ">=26.13.1"
   },
   "scripts": {
-    "start": "node scripts/start.js",
-    "test": "node --experimental-ffi --test \"test/*.test.js\"",
-    "smoke": "node test/smoke/check.mjs",
+    "build": "rm -rf lib && tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "prepare": "npm run build",
+    "start": "npm run build && node scripts/start.ts",
+    "test": "node --experimental-ffi --test \"test/*.test.ts\"",
+    "smoke": "node test/smoke/check.ts",
     "lint": "eslint src scripts test eslint.config.js",
     "format": "prettier --write .",
-    "check": "prettier --check . && npm run lint && npm test",
-    "verify": "npm run check && npm run smoke",
+    "check": "prettier --check . && npm run typecheck && npm run lint && npm test",
+    "verify": "npm run check && npm run build && npm run smoke",
     "bundle": "mkdir -p dist && npm pack --pack-destination dist && mv \"dist/$npm_package_name-$npm_package_version.tgz\" dist/dsh-ssh-tui.tgz",
     "verify:bundle": "npm run bundle && npm run smoke -- dist/dsh-ssh-tui.tgz"
   },
@@ -26,7 +34,7 @@
   },
   "description": "SSH TUI for remote development with DeepSeek Harness",
   "files": [
-    "src/",
+    "lib/",
     "assets/ssh-tui.png",
     "cordis.patch.yml"
   ],
@@ -40,10 +48,13 @@
     "@deepseek-ai/dsh-llm": "0.3.0-rc.2",
     "@deepseek-ai/dsh-tools": "0.3.0-rc.2",
     "@eslint/js": "10.0.1",
+    "@types/node": "26.6.12",
     "eslint": "10.17.0",
     "globals": "16.5.0",
     "node-pty": "1.2.0-beta.15",
-    "prettier": "3.10.3"
+    "prettier": "3.10.3",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.76.0"
   },
   "peerDependencies": {
     "@deepseek-ai/dsh-llm": "0.3.0-rc.2",

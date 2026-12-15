@@ -101,14 +101,15 @@ npm ci
 npm start
 ```
 
-`npm start` 使用独立的数据目录 `~/.dsh-ssh-tui`。也可运行 `npx dsh sdk-minimal --patch ./cordis.patch.yml`，通过官方 CLI 直接加载 `src/plugin.js`。
+`npm start` 会先编译 TypeScript 并使用独立的数据目录 `~/.dsh-ssh-tui`。也可在 `npm run build` 后运行 `npx dsh sdk-minimal --patch ./cordis.patch.yml`，通过官方 CLI 直接加载 `lib/plugin.js`。
 
-| 命令                    | 用途                                                    |
-| ----------------------- | ------------------------------------------------------- |
-| `npm run check`         | 检查格式、运行 ESLint 和单元测试                        |
-| `npm run verify`        | 运行上述检查，再用真实 Harness、模拟 SSH 和模型验证交互 |
-| `npm run bundle`        | 生成 `dist/dsh-ssh-tui.tgz`                             |
-| `npm run verify:bundle` | 重新打包，在临时配置中安装并运行集成测试                |
+| 命令                    | 用途                                                          |
+| ----------------------- | ------------------------------------------------------------- |
+| `npm run build`         | 将 `src/` 编译到 `lib/`                                       |
+| `npm run check`         | 检查格式、TypeScript 类型、ESLint 和单元测试                  |
+| `npm run verify`        | 运行上述检查并编译，再用真实 Harness、模拟 SSH 和模型验证交互 |
+| `npm run bundle`        | 编译并生成 `dist/dsh-ssh-tui.tgz`                             |
+| `npm run verify:bundle` | 重新打包，在临时配置中安装并运行集成测试                      |
 
 推送 `vX.Y.Z` 格式的标签（如 `v0.1.0`）后，GitHub Actions 使用标签版本打包。在 Ubuntu 上验证通过后，自动创建 GitHub Release 并上传 `dsh-ssh-tui.tgz`。仓库中的版本号保持不变。
 

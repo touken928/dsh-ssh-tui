@@ -15,4 +15,4 @@
   disabled: true
 - insert:
     - id: ssh-tui
-      name: ./src/plugin.js
+      name: ./lib/plugin.js

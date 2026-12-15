@@ -1,22 +1,20 @@
-import { mkdtempSync, writeFileSync, rmSync } from 'node:fs'
+import assert from 'node:assert/strict'
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
-import assert from 'node:assert/strict'
 import { createTestRenderer } from '@opentui/core/testing'
-import { screen } from '../src/ui/screen.js'
-import { clean } from '../src/ui/text.js'
+import { createScreen } from '../src/ui/screen.ts'
+import { clean } from '../src/ui/text.ts'
 
 test('Initial SSH cannot be dismissed, but the toolbar can quit', async () => {
   const t = await createTestRenderer({ width: 100, height: 26 })
-  const { promise, resolve } = Promise.withResolvers()
-  const ui = await screen(
-    new AbortController().signal,
-    null,
-    null,
-    resolve,
-    t.renderer,
-  )
+  const { promise, resolve } = Promise.withResolvers<void>()
+  const ui = await createScreen({
+    signal: new AbortController().signal,
+    exit: resolve,
+    renderer: t.renderer,
+  })
   try {
     await t.renderOnce()
     t.mockInput.pressEscape()
@@ -33,34 +31,33 @@ test('Initial SSH cannot be dismissed, but the toolbar can quit', async () => {
 
 test('OpenTUI dialog, sidebar, approval controls and teardown', async (ctx) => {
   const dir = mkdtempSync(join(tmpdir(), 'dsh-ui-test-'))
-  const path = process.env.PATH
+  const originalPath = process.env.PATH
   writeFileSync(join(dir, 'ssh'), '#!/bin/sh\necho /project\n', { mode: 0o700 })
-  process.env.PATH = dir + ':' + path
+  process.env.PATH = `${dir}:${originalPath ?? ''}`
   ctx.after(() => {
-    process.env.PATH = path
+    process.env.PATH = originalPath
     rmSync(dir, { recursive: true, force: true })
   })
 
   const t = await createTestRenderer({ width: 100, height: 26 })
   const controller = new AbortController()
-  const connected = Promise.withResolvers()
-  const ui = await screen(
-    controller.signal,
-    async () => connected.resolve(),
-    null,
-    null,
-    t.renderer,
-  )
-  const capture = async () => {
+  const connected = Promise.withResolvers<void>()
+  const ui = await createScreen({
+    signal: controller.signal,
+    connect: async () => connected.resolve(),
+    renderer: t.renderer,
+  })
+  const capture = async (): Promise<string> => {
     await t.renderOnce()
     return t.captureCharFrame()
   }
+
   try {
     assert.match(await capture(), /Connect SSH/)
     await t.mockInput.typeText('fixture')
     t.mockInput.pressEnter()
     await connected.promise
-    await t.waitForFrame((f) => f.includes('/project'))
+    await t.waitForFrame((frame) => frame.includes('/project'))
     assert.doesNotMatch(await capture(), / exit /)
     await t.mockMouse.click(5, 0)
     assert.match(await capture(), /Open Folder/)
@@ -73,16 +70,16 @@ test('OpenTUI dialog, sidebar, approval controls and teardown', async (ctx) => {
     t.mockInput.pressKey('b', { ctrl: true })
     assert.match(await capture(), /Folder View/)
     await t.mockMouse.drag(25, 5, 42, 5)
-    assert.match((await capture()).split('\n')[1], /─{24,}┬/)
+    assert.match((await capture()).split('\n')[1] ?? '', /─{24,}┬/)
     t.mockInput.pressKey('b', { ctrl: true })
     await capture()
     t.mockInput.pressKey('b', { ctrl: true })
-    assert.match((await capture()).split('\n')[1], /─{24,}┬/)
+    assert.match((await capture()).split('\n')[1] ?? '', /─{24,}┬/)
     await t.mockMouse.drag(42, 5, 25, 5)
     ui.stream('## Summary\n\n- **hel')
     ui.stream('lo** world')
     await new Promise((resolve) => setTimeout(resolve, 60)) // Allow the 50 ms stream redraw to run.
-    await t.waitForFrame((f) => f.includes('• hello world'))
+    await t.waitForFrame((frame) => frame.includes('• hello world'))
     assert.doesNotMatch(await capture(), /## Summary|\*\*hello/)
     ui.stream(null)
     ui.answer('## Summary\n\n- **hello** world')
@@ -90,7 +87,8 @@ test('OpenTUI dialog, sidebar, approval controls and teardown', async (ctx) => {
     const chat = await capture()
     assert.match(chat, /• hello world/)
     assert.match(chat, /\*\*literal\*\*/)
-    const approve = (command) =>
+
+    const approve = (command: string): Promise<boolean> =>
       ui.confirm(
         { name: 'bash', args: { command }, root: '/project', host: 'fixture' },
         controller.signal,
@@ -114,6 +112,7 @@ test('OpenTUI dialog, sidebar, approval controls and teardown', async (ctx) => {
     assert.match(await capture(), /Enter {2}Allow once/)
     t.mockInput.pressEscape()
     assert.equal(await second, false)
+
     t.resize(66, 17)
     await capture()
     const review = approve(
@@ -134,11 +133,12 @@ test('OpenTUI dialog, sidebar, approval controls and teardown', async (ctx) => {
     controller.abort()
     assert.equal(await third, false)
     assert(!clean('\x1b[2J').includes('\x1b'))
+
     t.resize(66, 17)
     const lines = (await capture()).trimEnd().split('\n')
-    assert.match(lines[0], /Workspace.*View/)
-    assert.match(lines[1], /Folder View/)
-    assert.match(lines.at(-1), /╯$/)
+    assert.match(lines[0] ?? '', /Workspace.*View/)
+    assert.match(lines[1] ?? '', /Folder View/)
+    assert.match(lines.at(-1) ?? '', /╯$/)
     assert.doesNotMatch(lines.join(''), /Ctrl\+/)
     t.mockInput.pressKey('\x1b[21~')
     assert.match(await capture(), /Open Folder/)

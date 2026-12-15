@@ -1,23 +1,21 @@
 import { spawn } from 'node:child_process'
 import { existsSync, mkdtempSync, rmdirSync } from 'node:fs'
-import { tmpdir, homedir } from 'node:os'
+import { homedir, tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-const home = join(homedir(), '.dsh-ssh-tui')
+const defaultHome = join(homedir(), '.dsh-ssh-tui')
 const dataHome =
   [
-    home,
+    defaultHome,
     join(homedir(), '.dsh-remote-ssh'),
     join(homedir(), '.dsh-remote-tui'),
-  ].find((path) => existsSync(path)) ?? home
+  ].find((path) => existsSync(path)) ?? defaultHome
 
-const dir = mkdtempSync(join(tmpdir(), 'ssh-tui-'))
-const patch = join(import.meta.dirname, '..', 'cordis.patch.yml')
-const cli = join(
-  import.meta.dirname,
-  '..',
-  'node_modules/@deepseek-ai/dsh/lib/bin.js',
-)
+const cwd = mkdtempSync(join(tmpdir(), 'ssh-tui-'))
+const rootDir = join(import.meta.dirname, '..')
+const patch = join(rootDir, 'cordis.patch.yml')
+const cli = join(rootDir, 'node_modules/@deepseek-ai/dsh/lib/bin.js')
+
 const child = spawn(
   process.execPath,
   [
@@ -29,21 +27,23 @@ const child = spawn(
     patch,
   ],
   {
-    cwd: dir,
+    cwd,
     stdio: ['inherit', 'inherit', 'pipe'],
     env: { ...process.env, DSH_HOME: dataHome },
   },
 )
+
 // Harness diagnostics must not scroll the terminal behind OpenTUI's frame.
 let diagnostics = ''
 child.stderr.setEncoding('utf8')
-child.stderr.on('data', (chunk) => {
-  diagnostics = (diagnostics + chunk).slice(-65536)
+child.stderr.on('data', (chunk: string) => {
+  diagnostics = (diagnostics + chunk).slice(-65_536)
 })
+
 child.on('close', (code) => {
   if (diagnostics) process.stderr.write(diagnostics)
   try {
-    rmdirSync(dir)
+    rmdirSync(cwd)
   } catch {}
   process.exitCode = code ?? 1
 })

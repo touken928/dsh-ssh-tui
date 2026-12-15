@@ -1,14 +1,14 @@
-import test from 'node:test'
 import assert from 'node:assert/strict'
-import { Composer } from '../src/ui/composer.js'
-import { measure, fits } from '../src/ui/layout.js'
+import test from 'node:test'
+import { Composer } from '../src/ui/composer.ts'
+import { fits, measure } from '../src/ui/layout.ts'
 
 test('Resizing after dragging keeps the composer, terminal and chat in bounds', () => {
   const input = new Composer()
   input.insert('long text\n'.repeat(20))
-  for (const width of [66, 110, 220])
-    for (const height of [17, 26, 50])
-      for (const sidebar of [true, false])
+  for (const width of [66, 110, 220]) {
+    for (const height of [17, 26, 50]) {
+      for (const sidebar of [true, false]) {
         for (const termOpen of [true, false]) {
           const viewport = { width, height }
           const layout = measure(
@@ -24,5 +24,8 @@ test('Resizing after dragging keeps the composer, terminal and chat in bounds', 
           assert.equal(layout.inputEnd, termOpen ? layout.termY : height - 1)
           assert.equal(layout.termRows + layout.termY, height)
         }
+      }
+    }
+  }
   assert.equal(fits({ width: 65, height: 40 }), false)
 })
