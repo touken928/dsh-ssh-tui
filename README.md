@@ -115,3 +115,7 @@ npm start
 推送 `vX.Y.Z` 格式的标签（如 `v0.1.0`）后，GitHub Actions 使用标签版本打包。Ubuntu 和 macOS 验证均通过后，自动创建 GitHub Release 并上传 `dsh-ssh-tui.tgz`。仓库中的版本号保持不变。
 
 [官方插件入门](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/user/develop/basic/index.md) · [插件打包与安装](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/user/develop/basic/publish.zh.md) · [工具规范](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/cookbook/adding-a-tool.md)
+
+## 许可证
+
+[MIT](LICENSE) © 2026 touken
