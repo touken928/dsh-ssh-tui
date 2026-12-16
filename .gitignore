@@ -1,7 +1,6 @@
 node_modules/
 .env
 *.log
-.ruff_cache/
 lib/
 dist/
 *.tgz
